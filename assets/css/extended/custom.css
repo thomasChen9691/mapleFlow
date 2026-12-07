@@ -143,6 +143,21 @@ h1, h2, h3, h4 {
   padding-bottom: .35rem;
 }
 
+/* ---------- 4b. 文章字号阶梯（流体，2026-12 阅读体验批） ----------
+   主题层把标题硬钉在 40/32/24px：390px 屏上 40px 的 h1 要折三行，首屏
+   几乎只剩标题（实测截图确认）。首页 hero 早就是 clamp 写法（.mf-hero h1），
+   这里补齐文章页与列表页——窄屏 h1 收到 ~28px，宽屏仍是 ~40px，
+   宽屏观感与改动前一致，只收窄屏。root 是 17px，clamp 值按此换算。 */
+.post-single .post-title {
+  font-size: clamp(1.65rem, 4.2vw + .6rem, 2.35rem);
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+.page-header h1 { font-size: clamp(1.6rem, 4vw + .55rem, 2.35rem); }
+.post-content h1 { font-size: clamp(1.5rem, 3.6vw + .5rem, 2.2rem); }
+.post-content h2 { font-size: clamp(1.3rem, 2.6vw + .5rem, 1.88rem); }
+.post-content h3 { font-size: clamp(1.12rem, 1.8vw + .4rem, 1.41rem); }
+
 blockquote {
   background: var(--tertiary);
   border-left: 3px solid var(--primary);
