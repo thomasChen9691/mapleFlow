@@ -1083,11 +1083,11 @@ def assert_post_toc(report):
         report.check("目录：真实 SOP 派生页存在", False, f"missing {sop_page}")
         return
     html = sop_page.read_text(encoding="utf-8")
-    toc = re.search(r'<div class="post-toc">(.*?)</div>\s*<div class="post-content">', html, re.S)
+    toc = re.search(r'(<div class="post-toc"[^>]*>)(.*?)</div>\s*<div class="post-content">', html, re.S)
     if not toc:
         report.check("SOP 文章页渲染 .post-toc 目录", False, "no .post-toc block")
         return
-    toc_html = toc.group(1)
+    toc_open, toc_html = toc.group(1), toc.group(2)
     toc_titles = [x.strip() for x in re.findall(r"<li><a[^>]*>(.*?)</a></li>", toc_html, re.S)]
     # 独立字面量：源笔记的 h2 行（去掉 "## " 前缀），不从产物重算
     note = REPO / "docs" / "sop" / "ANSIBLE_SOP.md"
@@ -1097,6 +1097,13 @@ def assert_post_toc(report):
                  toc_titles == note_h2, f"toc={toc_titles} note_h2={note_h2}")
     report.check("目录不使用 details 折叠（移动端同标记展开）",
                  "<details" not in toc_html, "details found in .post-toc")
+    # 2026-12 复议：>4 条目录移动端可收起，用 checkbox（零 JS、no-js 下 checked
+    # 默认展开、桌面不应用折叠规则）。details 仍禁用——它无法按视口强制展开。
+    report.check("长目录（>4 条）移动端可折叠且用 checkbox 而非 details",
+                 "data-collapsible" in toc_open
+                 and 'class="post-toc-toggle"' in toc_html
+                 and 'type="checkbox"' in toc_html,
+                 f"open={toc_open[:80]}")
     css_text = "\n".join(x.read_text(encoding="utf-8") for x in dest.rglob("*.css"))
     report.check("目录桌面两列、≤768px 单列（列数收口）",
                  re.search(r"\.post-toc ul\{[^}]*columns:2", css_text) is not None

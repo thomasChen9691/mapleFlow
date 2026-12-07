@@ -4,14 +4,26 @@
   2026-10-24 阅读体验批 A1。三个目的地（已定）：
     ① 位置 = 文内顶部。不做常驻侧栏——正文内容宽 970px、SOP 代码块密集，
        加侧栏要么压正文到 ~700px（长命令换行变多），要么只在 ≥1440px 可见。
-    ② 移动端 = 同一标记，仅列数变化（桌面两列 / 移动一列），不折叠：
-       `<details>` 要么桌面也折叠（多一次点击，CSS 无法按视口强制展开），
-       要么需要 JS 同步（新增交互面）——两者都比统一展开差。
+    ② 移动端 = 同一标记，仅列数变化（桌面两列 / 移动一列）。
+       **2026-12 复议并修正**：原决策「不折叠」的理由只针对 `<details>`
+       （桌面也会折叠，CSS 无法按视口强制展开；或需 JS 同步）——这两条对
+       checkbox 方案都不成立：checkbox + label 零 JS，桌面不应用折叠规则即
+       天然展开；no-js 下由 `.no-js` 规则强制展开，内容不会丢。
+       实测移动端 7 条目录占首屏约 300px，正文被推到很下面，故改为：
+       **仅当条目 > 4 时，移动端默认收起、点击展开**（短目录折叠反而多一次
+       点击）。桌面行为完全不变。
     ③ 无滚动高亮——顶部目录随内容滚走，高亮只对常驻目录有意义；
        将来若上常驻侧栏，scroll-spy 作为那个决策的一部分一起做。
 
   DOM 契约：
-    写  <div class="post-toc"><p class="post-toc-title">目录</p>{.TableOfContents}</div>
+    写  <div class="post-toc"[ data-collapsible]>
+          [<input type="checkbox" class="post-toc-toggle">
+           <label class="post-toc-title" for="post-toc-toggle">目录<span class="post-toc-caret"></span></label>]
+          或 [<p class="post-toc-title">目录</p>]   ← 条目 ≤4 时保持原样
+          {.TableOfContents}
+        </div>
+    状态：checkbox 默认 unchecked（= 收起）。移动端 js 下生效；桌面与 no-js
+        都不应用「收起」规则，目录始终展开。
     读  .TableOfContents（Hugo 内置；深度由 hugo.toml 的
         [markup.tableOfContents] startLevel=2 endLevel=2 控制——只收 h2，
         理由见配置注释）
@@ -24,12 +36,24 @@
   编号：SOP 笔记的 h2 标题自带「1. 简介」式序号，故目录**不另加 CSS 计数器**
   （否则 01 + 1. 双重编号）。视觉值在站点层 custom.css 的目录节。
 
+  a11y 取舍：checkbox 方案没有 aria-expanded（那是 button 的语义），读屏会念
+  「目录，复选框，已勾选」。换取零 JS 与 no-js 可见——折叠不是关键功能，
+  这个取舍可接受；若将来引入 JS，应换成 button + aria-expanded。
+
   断言：assert_post_toc（真实 SOP 页：目录条目与正文 h2 数量/文本/顺序全等；
-  无标题 fixture 页：不渲染 .post-toc）。
+  长目录带 data-collapsible 且是 checkbox 而非 details；无标题 fixture 页：
+  不渲染 .post-toc）。
 */ -}}
 {{- if strings.Contains .TableOfContents "<a " }}
-<div class="post-toc">
+{{- $count := strings.Count "<li>" .TableOfContents }}
+{{- $collapsible := gt $count 4 }}
+<div class="post-toc"{{ if $collapsible }} data-collapsible{{ end }}>
+  {{- if $collapsible }}
+  <input type="checkbox" id="post-toc-toggle" class="post-toc-toggle">
+  <label class="post-toc-title" for="post-toc-toggle">目录<span class="post-toc-caret" aria-hidden="true"></span></label>
+  {{- else }}
   <p class="post-toc-title">目录</p>
+  {{- end }}
   {{ .TableOfContents }}
 </div>
 {{- end }}

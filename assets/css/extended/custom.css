@@ -1148,6 +1148,58 @@ main:has(> .post-card + .post-card) > .post-card,
   letter-spacing: .14em;
   color: var(--secondary);
 }
+/* ---------- 目录折叠（2026-12 阅读体验批） ----------
+   仅条目 > 4 的目录在移动端可收起；桌面规则完全不变（折叠规则全在
+   max-width 断点内，桌面天然展开）。零 JS：checkbox + label。
+   默认 unchecked = 收起，靠 head 内联脚本的 no-js → js 切换区分：
+     · js 可用  → 移动端收起（首屏不再被 7 条目录占掉 300px）
+     · no-js    → .no-js 规则强制展开，内容不会丢（ADR-0002 基线）
+   理由与 a11y 取舍见 toc.html docstring。 */
+.post-toc-toggle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.post-toc-caret { display: none; }
+
+/* no-js：无论 checkbox 状态如何都展开（内容优先） */
+.no-js .post-toc-toggle:not(:checked) ~ nav { display: block; }
+
+@media (max-width: 768px) {
+  .post-toc[data-collapsible] .post-toc-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    margin-bottom: 0;
+    min-height: 44px;          /* 触摸目标 */
+    cursor: pointer;
+    user-select: none;
+  }
+  .post-toc[data-collapsible] .post-toc-caret {
+    display: inline-block;
+    width: .5em;
+    height: .5em;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg) translateY(-2px);   /* 收起：箭头朝下 */
+    transition: transform var(--dur-2) var(--ease-std);
+  }
+  .post-toc-toggle:checked ~ .post-toc-title .post-toc-caret {
+    transform: rotate(-135deg) translateY(-2px); /* 展开：箭头朝上 */
+  }
+  .post-toc-toggle:not(:checked) ~ nav { display: none; }
+  .post-toc-toggle:checked ~ .post-toc-title { margin-bottom: .55rem; }
+  /* no-js：目录被强制展开，开关实际失效——去掉箭头与手型，避免「点了没反应」 */
+  .no-js .post-toc[data-collapsible] .post-toc-caret { display: none; }
+  .no-js .post-toc[data-collapsible] .post-toc-title {
+    cursor: default;
+    pointer-events: none;
+  }
+}
+
 .post-toc ul {
   list-style: none;
   margin: 0;
