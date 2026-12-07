@@ -1771,7 +1771,7 @@ def assert_theme_contract(report, dest):
     about_path = dest / "about.html"
     about_html = about_path.read_text(encoding="utf-8") if about_path.exists() else ""
     report.check("无封面页仍输出 og:image（ogImage 兜底）",
-                 'property="og:image"' in about_html and "img/og-cover.png" in about_html,
+                 'property="og:image"' in about_html and "img/og-cover.jpg" in about_html,
                  "about.html 缺 og:image 或未命中 ogImage 值")
 
 

@@ -32,8 +32,11 @@
 {{- else }}
 <body id="top">
 {{- end }}
+    {{- /* 键盘跳过导航（WCAG 2.4.1）：10 项菜单后才是正文，不加这个
+           键盘用户每页要 Tab 十几次。no-js 下同样可用（纯锚点）。 */}}
+    <a class="mf-skip-link" href="#main">跳到正文</a>
     {{ partialCached "header.html" . .Page -}}
-    <main class="main">
+    <main class="main" id="main" tabindex="-1">
         {{- block "main" . }}{{ end }}
     </main>
     {{ partialCached "footer.html" . .Layout .Kind (.Param "hideFooter") (.Param "ShowCodeCopyButtons") -}}

@@ -102,10 +102,15 @@
 {{- if (and (eq .Kind "page") (ne .Layout "archives") (ne .Layout "search") (.Param "ShowCodeCopyButtons")) }}
 <script>
     document.querySelectorAll('pre > code').forEach((codeblock) => {
-        const container = codeblock.parentNode.parentNode;
+        // 行号列的 <code> 不挂按钮：lntable 结构下第一列只有数字，
+        // 复制它得到的是行号而不是代码。
+        const cell = codeblock.closest('td');
+        if (cell && cell === cell.parentElement.firstElementChild) { return; }
 
         const copybutton = document.createElement('button');
+        copybutton.type = 'button';
         copybutton.classList.add('copy-code');
+        copybutton.setAttribute('aria-label', '{{- i18n "code_copy" | default "copy" }}');
         copybutton.innerHTML = '{{- i18n "code_copy" | default "copy" }}';
 
         function copyingDone() {
@@ -134,17 +139,11 @@
             selection.removeRange(range);
         });
 
-        if (container.classList.contains("highlight")) {
-            container.appendChild(copybutton);
-        } else if (container.parentNode.firstChild == container) {
-            // td containing LineNos
-        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
-            // table containing LineNos and code
-            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
-        } else {
-            // code blocks not having highlight as parent class
-            codeblock.parentNode.appendChild(copybutton);
-        }
+        // 挂到最近的 .highlight（position: relative 的定位宿主），退回 <pre>。
+        // 不再往 <table> 里塞 button——那不是合法的表格子元素，浏览器会把它
+        // foster-parent 到表格前面，按钮位置会乱飘（旧分支的做法）。
+        const host = codeblock.closest('.highlight') || codeblock.parentNode;
+        host.appendChild(copybutton);
     });
 </script>
 {{- end }}

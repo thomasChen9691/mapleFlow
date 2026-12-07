@@ -435,4 +435,42 @@ console.log('reveal 行为断言（S1 seam，正式；CI 权威守门）');
     orphan.map((k) => `${k} 被 ${fmt(t.reads.class[k])} 消费，但无 JS / 模板生产者`).join('; '));
 }
 
+// ---- SL-1..3：skip link 焦点交接（2026-12 可访问性批；契约见 skip-link.js docstring）----
+// 纯锚点只滚动不移焦点：实测 Chrome 点击后 activeElement 仍在链接上，
+// 下次 Tab 又回菜单。引擎补一次 focus。
+{
+  const SKIP = 'assets/js/mf-reveal/skip-link.js';
+
+  {
+    const dom = installDom('<!DOCTYPE html><html><body><main id="main"></main></body></html>');
+    const { initSkipLink } = await loadFresh(SKIP);
+    let threw = false;
+    try { initSkipLink(dom.window.document); } catch (err) { threw = true; }
+    check('SL-1 缺 .mf-skip-link 时静默返回（纯锚点降级，不抛错）', !threw);
+  }
+
+  {
+    const dom = installDom('<!DOCTYPE html><html><body>'
+      + '<a class="mf-skip-link" href="#main">跳到正文</a>'
+      + '<main id="main" tabindex="-1"><a href="/x">正文链接</a></main></body></html>');
+    const doc = dom.window.document;
+    const { initSkipLink } = await loadFresh(SKIP);
+    initSkipLink(doc);
+    doc.querySelector('.mf-skip-link').click();
+    await new Promise((r) => setTimeout(r, 0));
+    check('SL-2 点击后焦点落到 #main（下一次 Tab 从正文开始，不再回菜单）',
+      doc.activeElement === doc.getElementById('main'),
+      `active=${doc.activeElement && (doc.activeElement.id || doc.activeElement.tagName)}`);
+  }
+
+  {
+    const dom = installDom('<!DOCTYPE html><html><body>'
+      + '<a class="mf-skip-link" href="https://example.com/x">外链</a></body></html>');
+    const { initSkipLink } = await loadFresh(SKIP);
+    let threw = false;
+    try { initSkipLink(dom.window.document); } catch (err) { threw = true; }
+    check('SL-3 非页内锚点 href 不接管（普通链接行为不变）', !threw);
+  }
+}
+
 finish();

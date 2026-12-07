@@ -95,8 +95,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="{{ site.Params.assets.favicon32x32 | default "favicon-32x32.png" | absURL }}">
 <link rel="apple-touch-icon" href="{{ site.Params.assets.apple_touch_icon | default "apple-touch-icon.png" | absURL }}">
 <link rel="mask-icon" href="{{ site.Params.assets.safari_pinned_tab | default "safari-pinned-tab.svg" | absURL }}">
-<meta name="theme-color" content="{{ site.Params.assets.theme_color | default "#2e2e33" }}">
-<meta name="msapplication-TileColor" content="{{ site.Params.assets.msapplication_TileColor | default "#2e2e33" }}">
+{{- /* 浏览器 UI 染色：必须与站点实际页面底一致（浅 #f6f8f8 / 深 #0f131b），
+       否则移动端地址栏与页面脱钩。规范是「首个 media 匹配的 meta 生效」，
+       故两枚 media 变体在前、无 media 的兜底在后（兜底放前面会恒匹配，
+       把 media 变体顶掉）。 */}}
+<meta name="theme-color" content="{{ site.Params.assets.theme_color | default "#f6f8f8" }}" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="{{ site.Params.assets.theme_color_dark | default "#0f131b" }}" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="{{ site.Params.assets.theme_color | default "#f6f8f8" }}">
+<meta name="msapplication-TileColor" content="{{ site.Params.assets.msapplication_TileColor | default "#0f131b" }}">
 
 {{- /* RSS */}}
 {{ range .AlternativeOutputFormats -}}
@@ -116,17 +122,22 @@
     </style>
     {{- if (and (ne site.Params.defaultTheme "light") (ne site.Params.defaultTheme "dark")) }}
     <style>
+        /* 无 JS 时 html 的 data-theme 停在 auto，站点自定义的
+           :root[data-theme="dark"] 不会命中，故这里必须把深色令牌按站点值重写一遍。
+           ⚠️ 与 assets/css/extended/custom.css 的「色彩令牌（深色）」块保持同步：
+           两处一旦漂移，禁用 JS 时整页配色就会跑偏（2026-12 修正前用的是
+           PaperMod 默认灰，与站点蓝黑底完全不搭）。 */
         @media (prefers-color-scheme: dark) {
             :root {
-                --theme: rgb(29, 30, 32);
-                --entry: rgb(46, 46, 51);
-                --primary: rgb(218, 218, 219);
-                --secondary: rgb(155, 156, 157);
-                --tertiary: rgb(65, 66, 68);
-                --content: rgb(196, 196, 197);
+                --theme: #0f131b;
+                --entry: #161a1d;
+                --primary: #9aa8ff;
+                --secondary: #98a2ae;
+                --tertiary: #1b2023;
+                --content: #dde3e5;
                 --code-block-bg: rgb(46, 46, 51);
-                --code-bg: rgb(55, 56, 62);
-                --border: rgb(51, 51, 51);
+                --code-bg: #12171a;
+                --border: rgba(255, 255, 255, .10);
                 color-scheme: dark;
             }
 

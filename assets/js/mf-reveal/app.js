@@ -9,6 +9,8 @@
  *   · scroll-in.js        —— .reveal → is-in 滚动进场（IO 写入方）
  *   · filter.js           —— 产品索引筛选（.mf-index roots 自动注册）
  *   · reading-progress.js —— 阅读进度条（--mf-progress 写入方）
+ *   · skip-link.js        —— 键盘跳过导航的焦点交接（与 reveal 语义无关，
+ *                            共用入口只为省一次请求；2026-12 可访问性批）
  *
  * 顺序与隔离（0083 决议）：
  *   · **顺序无关**——三个引擎互不依赖，下面数组的顺序不是契约；
@@ -26,11 +28,13 @@
 import { initScrollIn } from './scroll-in.js';
 import { mountFilter } from './filter.js';
 import { initReadingProgress } from './reading-progress.js';
+import { initSkipLink } from './skip-link.js';
 
 const ENGINES = [
   ['scroll-in', initScrollIn],
   ['filter', mountFilter],
   ['reading-progress', initReadingProgress],
+  ['skip-link', initSkipLink],
 ];
 
 for (const [name, mount] of ENGINES) {

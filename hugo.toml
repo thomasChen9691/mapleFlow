@@ -46,12 +46,17 @@ description = "运维开发 / SRE / DevOps 实战 SOP：Kubernetes、Docker、CI
 # zh-cn.yaml 的 read_time / words 承载。断言：assert_post_reading_meta。
 ShowReadingTime = true
 ShowWordCount = true
+# 代码块复制按钮（读取点：themes/maplemod/layouts/partials/footer.html 的
+# `.Param "ShowCodeCopyButtons"` 门控 + 主题 i18n zh-cn.yaml 的 code_copy /
+# code_copied 文案）。SOP 站的核心动作是「复制命令」，故全站文章页开启。
+# 触屏无 hover，按钮的常显规则在 themes/maplemod/assets/css/common/main.css。
+ShowCodeCopyButtons = true
 # SOP 发布管线的源笔记目录（content/posts/_content.gotmpl 的输入；
 # wayfinder 工单 0008/0009 决议）。测试构建可覆盖此值指向 fixture 笔记目录。
 sopNotesDir = "docs/sop"
 # 社交分享 OG 图：用 ogImage（ layouts/partials/templates/opengraph.html 的兜底分支读取此参数）
 # 必须无前导斜杠，Hugo 会用 .Permalink 自动带 /mapleFlow/ 子路径，避免 404
-ogImage = "img/og-cover.png"
+ogImage = "img/og-cover.jpg"
 # headerTitle 为无效字段（PaperMod 不识别），已移除
 
 # ================= 社交图标（socialIcons） =================
@@ -68,6 +73,11 @@ title = "GitHub"
 # favicon 由 [params.assets].favicon 指定（static/favicon.svg）
 [params.assets]
 favicon = "favicon.svg"
+# 浏览器 UI 染色（head.html 读取，输出两枚 prefers-color-scheme 变体）。
+# 值必须等于 custom.css 的 --theme：浅色 #f6f8f8 / 深色 #0f131b。
+theme_color = "#f6f8f8"
+theme_color_dark = "#0f131b"
+msapplication_TileColor = "#0f131b"
 
 # 【P2-1 保留】全局 cover 配置（字典格式）。
 # 主题 layouts/partials/cover.html:2 无条件访问 .Params.cover.image，

@@ -5,7 +5,7 @@ draft = false
 categories = ['fixture']
 tags = ['fixture']
 [cover]
-image = 'img/og-cover.png'
+image = 'img/og-cover.jpg'
 alt = 'cover alt'
 +++
 

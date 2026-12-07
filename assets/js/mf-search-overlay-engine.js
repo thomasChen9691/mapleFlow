@@ -91,9 +91,14 @@
  *
  * @param doc  Document
  * @param win  Window（事件宿主；滚动位置与 location 的来源）
- * @param config { indexUrl, fetchImpl?, fuseFactory?, navigate?, supportsInert? }
+ * @param config { indexUrl, fuseUrl?, fetchImpl?, fuseFactory?, navigate?, supportsInert? }
+ *   indexUrl   index.json 的构建期 URL（缺则 init 降级返回 null）
+ *   fuseUrl    fuse.basic.min.js 的构建期 URL（2026-12 性能批：fuse 不再随
+ *              全站 bundle 下发，首次检索时由 loadFuse 动态插 <script>；
+ *              缺省时若 win.Fuse 已存在仍可用，否则检索走错误态）
  *   fetchImpl  默认 win.fetch（测试注入桩）
- *   fuseFactory 默认 win.Fuse（测试注入桩；生产由 bundle concat 的 fuse 提供）
+ *   fuseFactory 默认「等 fuse 就绪后 new Fuse」（测试注入桩；**可以是同步函数**，
+ *              调用方一律 await，非 Promise 值原样返回）
  *   navigate   默认 (url) => { win.location.href = url }（测试注入桩）
  *   supportsInert 默认按 'inert' in HTMLElement.prototype 特性检测；测试可注入
  *     true 走 inert 分支（jsdom 无原生 inert，特性检测必为 false——不注入就
@@ -101,6 +106,7 @@
  */
 export function initSearchOverlay(doc, win, config) {
     const indexUrl = config && typeof config.indexUrl === 'string' ? config.indexUrl : '';
+    const fuseUrl = config && typeof config.fuseUrl === 'string' ? config.fuseUrl : '';
     const overlay = doc.getElementById('mfSearchOverlay');
     const input = doc.getElementById('mfSearchInput');
     const results = doc.getElementById('mfSearchResults');
@@ -115,8 +121,33 @@ export function initSearchOverlay(doc, win, config) {
     for (const t of triggers) { t.setAttribute('aria-expanded', 'false'); }
 
     const fetchImpl = config.fetchImpl || ((...a) => win.fetch(...a));
-    const fuseFactory = config.fuseFactory || ((...a) => new win.Fuse(...a));
     const navigate = config.navigate || ((url) => { win.location.href = url; });
+
+    /* fuse 懒加载（2026-12 性能批）：全站 bundle 不再含 fuse，首次检索才插
+       <script src=fuseUrl>。命中缓存后 win.Fuse 存在，后续直接复用。
+       失败（URL 缺失 / 网络错）时 reject，由 runSearch 落到错误态——不能静默。 */
+    let fusePromise = null;
+    const loadFuse = () => {
+        if (win.Fuse) { return Promise.resolve(win.Fuse); }
+        if (fusePromise) { return fusePromise; }
+        fusePromise = new Promise((resolve, reject) => {
+            if (!fuseUrl) { reject(new Error('fuseUrl missing')); return; }
+            const script = doc.createElement('script');
+            script.src = fuseUrl;
+            script.async = true;
+            script.onload = () => {
+                if (win.Fuse) { resolve(win.Fuse); } else { reject(new Error('fuse not defined')); }
+            };
+            script.onerror = () => { reject(new Error('fuse load failed')); };
+            (doc.head || doc.documentElement).appendChild(script);
+        });
+        return fusePromise;
+    };
+
+    const fuseFactory = config.fuseFactory || (async (...a) => {
+        const Fuse = await loadFuse();
+        return new Fuse(...a);
+    });
     // inert 分支 vs 手写 Tab 困排兜底（见 docstring「背景钉住」条）
     const supportsInert = config && typeof config.supportsInert === 'boolean'
         ? config.supportsInert
@@ -294,12 +325,23 @@ export function initSearchOverlay(doc, win, config) {
             return;
         }
         if (errorHint) { errorHint.hidden = true; }
-        const fuse = fuseFactory(records, {
-            keys: ['title', 'permalink', 'summary', 'content'],
-            distance: 100,
-            threshold: 0.4,
-            ignoreLocation: true,
-        });
+        let fuse;
+        try {
+            fuse = await fuseFactory(records, {
+                keys: ['title', 'permalink', 'summary', 'content'],
+                distance: 100,
+                threshold: 0.4,
+                ignoreLocation: true,
+            });
+        } catch (err) {
+            // fuse 懒加载失败（fuseUrl 缺失 / 网络错）：与索引拉取失败同款错误态，
+            // 不能静默——否则用户输入后毫无反应
+            results.innerHTML = '';
+            clearSelection();
+            if (emptyHint) { emptyHint.hidden = true; }
+            if (errorHint) { errorHint.hidden = false; }
+            return;
+        }
         render(fuse.search(q));
     }
 

@@ -161,20 +161,32 @@
     margin: 0;
 }
 
-.post-content .highlighttable {
-    table-layout: fixed;
+/* 行号表格：Hugo 0.167 产出的类名是 lntable / lntd / lnt，
+   旧名 highlighttable / linenodiv 已不再生成（2026-12 核对产物后改写，
+   原四条规则是死代码）。
+   滚动方案：reset.css 给所有 table 设了 overflow-x: auto，table 本身就是
+   滚动容器，所以行号列用 sticky 钉在左侧、代码整体横滚——这样窄屏下命令
+   不会被 break-all 切断，也不会被 body 的 overflow-x: clip 裁掉右侧。
+   （table-layout: fixed 在滚动容器上不生效，实测改列宽无效，故不用它。） */
+.post-content .lntable {
+    width: 100%;
 }
 
-.post-content .highlighttable td:first-child {
-    width: 40px;
+.post-content .lntable td:first-of-type {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    /* sticky 必须不透明，否则代码会从行号下面透出来 */
+    background: var(--code-block-bg);
+    min-width: 3.2em;
 }
 
-.post-content .highlighttable td .linenodiv {
-    padding-inline-end: 0 !important;
+/* 覆盖 chroma-mod 的 width:100%，避免两列抢满宽 */
+.post-content .lntable .lntd:last-of-type {
+    width: auto;
 }
 
-.post-content .highlighttable td .highlight,
-.post-content .highlighttable td .linenodiv pre {
+.post-content .lntable .lntd pre {
     margin-bottom: 0;
 }
 
@@ -195,7 +207,10 @@
     background: var(--code-block-bg) !important;
     border-radius: var(--radius);
     overflow-x: auto;
-    word-break: break-all;
+    /* 代码块必须保留横向滚动：break-all 会把 kubectl 这类命令在任意字符处切断，
+       读者复制出来带换行、也看不出命令边界（SOP 站的硬伤）。 */
+    word-break: normal;
+    overflow-wrap: normal;
 }
 
 .post-content blockquote {

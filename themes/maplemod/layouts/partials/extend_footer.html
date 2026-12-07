@@ -42,8 +42,15 @@
   {{- $entryParams = merge $entryParams (dict "searchUrl" .RelPermalink) -}}
 {{- end -}}
 {{- $entryParams = merge $entryParams (dict "indexUrl" ("index.json" | relLangURL)) -}}
+{{- /* fuse 拆成独立 bundle，不再与浮层入口 concat（2026-12 性能批）：
+       fuse 只在「打开浮层并首次输入」时才需要，原先 concat 进全站 bundle
+       意味着每页白下 17KB raw / 7.5KB gz。现在 fuse 的 URL 经 params 注入，
+       由引擎在首次检索时动态插 <script>（见 mf-search-overlay-engine.js 的
+       loadFuse docstring）。license.js 是 fuse 的许可证注释，跟着它走。 */ -}}
 {{- $fusejs := resources.Get "js/fuse.basic.min.js" -}}
 {{- $licenseJs := resources.Get "js/license.js" -}}
-{{- $overlayBuilt := $entrySrc | js.Build (dict "format" "iife" "params" $entryParams) | resources.Minify -}}
-{{- $entryJs := (slice $fusejs $licenseJs $overlayBuilt) | resources.Concat "assets/js/mf-search-overlay.bundle.js" | fingerprint }}
+{{- $fuseBundle := (slice $fusejs $licenseJs) | resources.Concat "assets/js/fuse.bundle.js" | fingerprint -}}
+{{- $entryParams = merge $entryParams (dict "fuseUrl" $fuseBundle.RelPermalink) -}}
+{{- $overlayBuilt := $entrySrc | js.Build (dict "format" "iife" "params" $entryParams "targetPath" "assets/js/mf-search-overlay.js") | resources.Minify -}}
+{{- $entryJs := $overlayBuilt | fingerprint }}
 <script src="{{ $entryJs.RelPermalink }}" integrity="{{ $entryJs.Data.Integrity }}" crossorigin="anonymous" defer></script>

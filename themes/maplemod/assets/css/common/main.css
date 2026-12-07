@@ -37,19 +37,36 @@ pre {
 }
 
 .copy-code {
-    display: none;
+    /* 用 opacity 而非 display 隐藏：display:none 会把按钮移出 Tab 序，
+       键盘用户永远聚焦不到；opacity 保留可聚焦性。 */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-1, 140ms) var(--ease-out, ease);
     position: absolute;
     top: 4px;
     right: 4px;
-    color: rgba(255, 255, 255, 0.8);
-    background: rgba(78, 78, 78, 0.8);
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(78, 78, 78, 0.85);
+    border: 0;
     border-radius: var(--radius);
-    padding: 0 5px;
-    font-size: 14px;
+    padding: 2px 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    cursor: pointer;
     user-select: none;
 }
 
 div.highlight:hover .copy-code,
-pre:hover .copy-code {
-    display: block;
+pre:hover .copy-code,
+.copy-code:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 触屏没有 hover：常显（半透明），否则手机 / iPad 上永远拿不到复制按钮 */
+@media (hover: none) {
+    .copy-code {
+        opacity: .72;
+        pointer-events: auto;
+    }
 }

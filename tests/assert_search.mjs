@@ -536,4 +536,39 @@ async function typeQuery(doc, value) {
         `had=${hadBeforeClose} active=${clrInput.getAttribute('aria-activedescendant')}`);
 }
 
+// ---- MFO-29：fuse 懒加载（2026-12 性能批；契约见引擎 loadFuse docstring）----
+// 全站 bundle 不再含 fuse，首次检索才插 <script src=fuseUrl>；加载失败必须
+// 落到错误态（不能静默——用户输入后毫无反应是最差体验）。
+{
+    const { initSearchOverlay } = await import(pathToFileURL(OVERLAY_ENGINE).href);
+    const FUSE_URL = '/mapleFlow/assets/js/fuse.bundle.js';
+    const x = installOverlay({ records: [{ title: 'A', permalink: '/a.html', summary: 's', content: 'c' }] });
+    // 不注入 fuseFactory，且 jsdom 的 win 上没有 Fuse → 走 loadFuse
+    const api = initSearchOverlay(x.doc, x.dom.window, {
+        indexUrl: INDEX_URL, fuseUrl: FUSE_URL, fetchImpl: x.fetchImpl, navigate: () => {},
+    });
+    api.open();
+    await typeQuery(x.doc, 'kube');
+    const injected = [...x.doc.head.querySelectorAll('script')]
+        .find((s) => s.getAttribute('src') === FUSE_URL);
+    check('MFO-29 无 win.Fuse 时首次检索插入 fuse <script>（懒加载，src 来自注入 URL）',
+        !!injected,
+        `scripts=${[...x.doc.head.querySelectorAll('script')].map((s) => s.getAttribute('src'))}`);
+
+    // 模拟加载失败：触发 script 的 error 事件 → reject → 错误态可见
+    if (injected) { injected.dispatchEvent(new x.dom.window.Event('error')); }
+    await new Promise((r) => setTimeout(r, 0));
+    const errEl = x.doc.querySelector('.mf-search-error');
+    check('MFO-29b fuse 加载失败落到错误态（不静默）',
+        !!errEl && !errEl.hasAttribute('hidden'),
+        `errorHidden=${errEl ? errEl.hasAttribute('hidden') : 'no el'}`);
+
+    // 失败后再输入不应重复插 script（缓存 rejected promise，不叠加请求）
+    await typeQuery(x.doc, 'kube2');
+    const scriptCount = [...x.doc.head.querySelectorAll('script')]
+        .filter((s) => s.getAttribute('src') === FUSE_URL).length;
+    check('MFO-29c 失败后重试不重复插 script（fusePromise 缓存）',
+        scriptCount === 1, `count=${scriptCount}`);
+}
+
 finish();

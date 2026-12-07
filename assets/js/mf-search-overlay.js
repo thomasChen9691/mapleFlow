@@ -12,10 +12,10 @@
  * （快捷键）两个文件头 docstring——本文件不被测试导入（@params 仅 Hugo 可解析，
  * 这正是「入口/引擎裂为两文件」的原因：引擎零 Hugo 依赖、可被 Node 直接导入）。
  *
- * 加载（extend_footer 的第二个 js.Build）：与 fuse.basic.min.js + license.js
- * concat 后 fingerprint——fuse 在 bundle 前段，浮层代码运行时 Fuse 已定义
- * （与 head.html 给 search 页的 search.js 同款管线；区别是那件只 concat 经典
- * 脚本，本件先 js.Build 再 concat）。
+ * 加载（extend_footer 的第二个 js.Build）：浮层入口单独打包，**fuse 不再
+ * concat 进来**（2026-12 性能批）——fuse 的 URL 经 params.fuseUrl 注入，
+ * 引擎在首次检索时动态插 <script> 懒加载。全站首屏因此少下 17KB raw /
+ * 7.5KB gz；代价是首次搜索多一次请求（只在真的输入时才发生）。
  */
 import * as params from '@params';
 import { registerSearchEntry } from './mf-search-entry-engine.js';
@@ -23,6 +23,7 @@ import { initSearchOverlay } from './mf-search-overlay-engine.js';
 
 const overlay = initSearchOverlay(document, window, {
     indexUrl: params.indexUrl,
+    fuseUrl: params.fuseUrl,
 });
 
 registerSearchEntry(params, {

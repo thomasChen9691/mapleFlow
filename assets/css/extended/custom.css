@@ -945,6 +945,28 @@ main:has(> .post-card + .post-card) > .post-card,
    任何竖向溢出都会冒出滚动条。两道防护：
    ① 下划线写在链接盒子内（bottom:0），绝不伸到盒子外；
    ② 显式 overflow-y:hidden，横向滚动照常、竖向永不出现滚动条 */
+/* ---------- 键盘跳过导航（WCAG 2.4.1） ----------
+   绝对定位在视口上方，Tab 聚焦时滑入。用 absolute + top 而非
+   display:none——后者会让它不可聚焦，skip link 就失去意义。 */
+.mf-skip-link {
+  position: absolute;
+  top: -100px;
+  left: 8px;
+  z-index: 999;
+  padding: .55rem .9rem;
+  font-size: .85rem;
+  font-weight: 500;
+  color: var(--theme);
+  background: var(--primary);
+  border-radius: 0 0 8px 8px;
+  text-decoration: none;
+  transition: top var(--dur-2) var(--ease-out);
+}
+.mf-skip-link:focus { top: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .mf-skip-link { transition: none; }
+}
+
 #menu {
   overflow-y: hidden;
 }
@@ -1425,6 +1447,24 @@ main:has(> .post-card + .post-card) > .post-card,
 
 @media (max-width: 768px) {
   html { font-size: 16px; }
+  /* 导航：10 项菜单在 390px 下横滚会被截断（实测截到「GitH」），改为折行
+     全部可见。header 不是 sticky，多出的高度不会常驻遮挡正文。
+     DOM 不变（仍是 ul#menu 里的 9 个 <a>）——菜单渲染契约断言按此序列校验。 */
+  #menu {
+    flex-wrap: wrap;
+    white-space: normal;
+    overflow: visible;
+    width: 100%;
+    margin: 0 var(--gap) .35rem;
+    row-gap: .1rem;
+  }
+  #menu li + li { margin-inline-start: .9rem; }
+  #menu a {
+    font-size: .95rem;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
   .mf-hero { padding: 1.75rem 0 1.25rem; }
   .mf-hero h1 { max-width: none; }
   .post-single { padding: 1.4rem 1.4rem; }
