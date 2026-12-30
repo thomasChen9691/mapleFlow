@@ -74,10 +74,10 @@ title = "GitHub"
 [params.assets]
 favicon = "favicon.svg"
 # 浏览器 UI 染色（head.html 读取，输出两枚 prefers-color-scheme 变体）。
-# 值必须等于 custom.css 的 --theme：浅色枫叶黄纸面 #fbf3df / 深色深天蓝夜 #10202a。
-theme_color = "#fbf3df"
-theme_color_dark = "#10202a"
-msapplication_TileColor = "#10202a"
+# 值必须等于 custom.css 的 --theme：浅色暖纸 #fbf6ea / 深色深天蓝夜 #0f1c25。
+theme_color = "#fbf6ea"
+theme_color_dark = "#0f1c25"
+msapplication_TileColor = "#0f1c25"
 
 # 【P2-1 保留】全局 cover 配置（字典格式）。
 # 主题 layouts/partials/cover.html:2 无条件访问 .Params.cover.image，

@@ -20,8 +20,8 @@ hideMeta = true
     <svg class="resume-avatar" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="演示头像">
       <defs>
         <linearGradient id="av" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#1a6e96"/>
-          <stop offset="1" stop-color="#86ceea"/>
+          <stop offset="0" stop-color="#17648a"/>
+          <stop offset="1" stop-color="#7cc4e4"/>
         </linearGradient>
       </defs>
       <circle cx="60" cy="60" r="60" fill="url(#av)"/>

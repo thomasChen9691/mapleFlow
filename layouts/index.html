@@ -86,7 +86,10 @@
       <div class="mf-row-num">{{ printf "%02d" (add $i 1) }}</div>
       <div class="mf-row-main">
         <h3 class="mf-row-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-        <p class="mf-row-sum">{{ .Summary | plainify | truncate 96 }}</p>
+        {{- /* description 优先：SOP 派生文的 .Summary 是正文开头的目录表，
+               会被 plainify 拼成「文档列表 工具 文章链接 说明 Ansible…」的碎词，
+               放在首页精选里很脏；无 description 的普通文章仍回退 .Summary */ -}}
+        <p class="mf-row-sum">{{ .Description | default .Summary | plainify | truncate 96 }}</p>
         <ul class="mf-row-meta">
           <li>{{ .Date | time.Format "2006-01-02" }}</li>
           {{- range first 3 (.GetTerms "categories") }}

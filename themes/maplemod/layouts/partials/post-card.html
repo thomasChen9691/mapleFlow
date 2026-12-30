@@ -55,7 +55,9 @@
   </header>
   {{- if ne ($p.Param "hideSummary") true }}
   <div class="entry-content">
-    <p>{{ $p.Summary | plainify | htmlUnescape }}{{ if $p.Truncated }}...{{ end }}</p>
+    {{- /* description 优先，回退 .Summary；SOP 派生文的 .Summary 是开头的目录表，
+           直接 plainify 会拼出碎词（同首页精选行的处理） */ -}}
+    <p>{{ $p.Description | default ($p.Summary | plainify | htmlUnescape) | plainify | truncate 120 }}</p>
   </div>
   {{- end }}
   {{- if not ($p.Param "hideMeta") }}

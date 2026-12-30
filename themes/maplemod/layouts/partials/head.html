@@ -95,14 +95,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="{{ site.Params.assets.favicon32x32 | default "favicon-32x32.png" | absURL }}">
 <link rel="apple-touch-icon" href="{{ site.Params.assets.apple_touch_icon | default "apple-touch-icon.png" | absURL }}">
 <link rel="mask-icon" href="{{ site.Params.assets.safari_pinned_tab | default "safari-pinned-tab.svg" | absURL }}">
-{{- /* 浏览器 UI 染色：必须与站点实际页面底一致（浅 #fbf3df / 深 #10202a），
+{{- /* 浏览器 UI 染色：必须与站点实际页面底一致（浅 #fbf6ea / 深 #0f1c25），
        否则移动端地址栏与页面脱钩。规范是「首个 media 匹配的 meta 生效」，
        故两枚 media 变体在前、无 media 的兜底在后（兜底放前面会恒匹配，
        把 media 变体顶掉）。 */}}
-<meta name="theme-color" content="{{ site.Params.assets.theme_color | default "#fbf3df" }}" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="{{ site.Params.assets.theme_color_dark | default "#10202a" }}" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="{{ site.Params.assets.theme_color | default "#fbf3df" }}">
-<meta name="msapplication-TileColor" content="{{ site.Params.assets.msapplication_TileColor | default "#10202a" }}">
+<meta name="theme-color" content="{{ site.Params.assets.theme_color | default "#fbf6ea" }}" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="{{ site.Params.assets.theme_color_dark | default "#0f1c25" }}" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="{{ site.Params.assets.theme_color | default "#fbf6ea" }}">
+<meta name="msapplication-TileColor" content="{{ site.Params.assets.msapplication_TileColor | default "#0f1c25" }}">
 
 {{- /* RSS */}}
 {{ range .AlternativeOutputFormats -}}
@@ -125,22 +125,22 @@
         /* 无 JS 时 html 的 data-theme 停在 auto，站点自定义的
            :root[data-theme="dark"] 不会命中，故这里必须把深色令牌按站点值重写一遍。
            ⚠️ 与 assets/css/extended/custom.css 的「色彩令牌（深色）」块保持同步：
-           两处一旦漂移，禁用 JS 时整页配色就会跑偏（2026-12 换色后为
-           深天蓝夜 #10202a + 枫叶黄 #f4c451）。 */
+           两处一旦漂移，禁用 JS 时整页配色就会跑偏（2026-12 审美批后为
+           深天蓝夜 #0f1c25 + 枫叶金 #e8b84a）。 */
         @media (prefers-color-scheme: dark) {
             :root {
-                --theme: #10202a;
-                --entry: #162a35;
-                --primary: #86ceea;
-                --primary-soft: rgba(134, 206, 234, .14);
-                --accent: #f4c451;
-                --accent-soft: rgba(244, 196, 81, .16);
-                --secondary: #a9b7be;
-                --tertiary: #1c323e;
-                --content: #f1e9d8;
-                --code-block-bg: #0b171e;
-                --code-bg: #122630;
-                --border: rgba(240, 232, 210, .12);
+                --theme: #0f1c25;
+                --entry: #15252f;
+                --primary: #7cc4e4;
+                --primary-soft: rgba(124, 196, 228, .14);
+                --accent: #e8b84a;
+                --accent-soft: rgba(232, 184, 74, .15);
+                --secondary: #a2b1b9;
+                --tertiary: #1a2e39;
+                --content: #ece4d4;
+                --code-block-bg: #0a151c;
+                --code-bg: #11232d;
+                --border: rgba(236, 228, 210, .12);
                 color-scheme: dark;
             }
 
