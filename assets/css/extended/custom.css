@@ -740,7 +740,17 @@ span.mf-cta[aria-disabled="true"] {
   border: 1px solid var(--border);
 }
 .resume-avatar { border-radius: 50%; flex: 0 0 auto; }
-.resume-id h1 { margin: .2rem 0; color: var(--content); }
+/* 简历里的人名是 h2（页面唯一的 h1 归 .post-title「关于我」）；
+   字号沿用原来 h1 档位，视觉不变 */
+.resume-id h2 {
+  margin: .2rem 0;
+  color: var(--content);
+  font-size: clamp(1.5rem, 3.6vw + .5rem, 2.2rem);
+  line-height: 1.2;
+  /* 正文 h2 带下边框（章节分隔线），简历里的人名不要 */
+  border-bottom: 0;
+  padding-bottom: 0;
+}
 .resume-role { font-weight: 700; margin: .2rem 0; }
 .resume-tagline { color: var(--secondary); margin: .4rem 0; }
 .resume-contact {
@@ -752,6 +762,12 @@ span.mf-cta[aria-disabled="true"] {
   margin: .6rem 0 0;
 }
 .resume-contact li { display: flex; align-items: center; gap: .35rem; font-size: .92rem; }
+.resume-contact svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--primary);
+}
 
 /* 说明性列表（关于页联系方式、产品页交付说明） */
 .contact-list {
@@ -845,6 +861,63 @@ span.mf-cta[aria-disabled="true"] {
 .project-card h3 { margin: 0 0 .4rem; font-size: 1.02rem; }
 .project-card p { margin: 0; font-size: .9rem; color: var(--secondary); }
 
+/* ---------- 14c. 分类 / 标签索引（terms 页） ---------- */
+/* 主题 terms.css 是「上标计数」的标签云（<sup><strong><sup>7</sup></strong></sup>，
+   计数像脚注），且 chip 无边框、无触摸目标。改为站点统一的索引片：名字 + 计数徽标，
+   44px 触摸高度，与 .mf-tag / .mf-btn 同一套边框与圆角语言。 */
+.terms-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+}
+.terms-tags li {
+  margin: 0;
+  font-weight: 500;
+}
+.terms-tags a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .35rem .85rem;
+  background: var(--entry);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--content);
+  text-decoration: none;
+  transition: border-color var(--dur-1) var(--ease-in),
+              color var(--dur-1) var(--ease-in),
+              background-color var(--dur-1) var(--ease-in),
+              transform var(--dur-2) var(--ease-in);
+}
+.terms-tags a:hover,
+.terms-tags a:focus-visible {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+  transform: translateY(-1px);
+  transition-timing-function: var(--ease-out);
+}
+.terms-tags a:active {
+  transform: translateY(0) scale(.985);
+  transition-duration: var(--dur-1);
+}
+.term-count {
+  font-family: var(--font-mono);
+  font-size: .74rem;
+  line-height: 1;
+  padding: .22rem .4rem;
+  border-radius: 999px;
+  background: var(--tertiary);
+  color: var(--secondary);
+  transition: color var(--dur-1) var(--ease-in);
+}
+.terms-tags a:hover .term-count,
+.terms-tags a:focus-visible .term-count { color: var(--primary); }
+
 /* ---------- 15. 文章列表卡片 ---------- */
 /* 分类页 / 标签页 / 归档页：文章卡片直接挂在 main 下，用 :has 把 main 变成网格。
    首页走 layouts/index.html，卡片包在 .mf-posts 里——**不是 main 的直接子元素**，
@@ -870,8 +943,20 @@ main:has(> .post-card) {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1rem;
   align-items: start;
+  /* align-content 缺省是 normal（对 grid 等同 stretch）：容器被 main 的
+     min-height 撑高后，多余高度会摊给 auto 行，卡片随之被 height:100% 拉满。
+     实测 /tags/ansible.html 2 张卡被拉到 399px（正文仅 ~90px），标题行也被
+     撑到 316px。align-content:start 让行按内容定高、余量留在容器底部。 */
+  align-content: start;
 }
-main:has(> .post-card) .page-header { grid-column: 1 / -1; }
+main:has(> .post-card) .page-header {
+  grid-column: 1 / -1;
+  /* 主题 .page-header 是 margin: 24px auto —— 在 grid 里 auto 横向外边距会把
+     标题块按内容收缩并居中，而下方卡片网格左对齐（实测 /posts/ 与标签页标题
+     居中、卡片靠左，且与分类/标签索引页的左对齐标题不一致）。清零 auto，
+     标题与网格左缘对齐。 */
+  margin-inline: 0;
+}
 main:has(> .post-card) .page-footer { grid-column: 1 / -1; }
 
 /* 首页文章网格 */
@@ -880,6 +965,7 @@ main:has(> .post-card) .page-footer { grid-column: 1 / -1; }
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1rem;
   align-items: start;
+  align-content: start;   /* 同 main:has(> .post-card)：防行被容器高度拉伸 */
 }
 
 /* 首页网格卡清掉主题的 margin-bottom：主题 .post-card 带 `margin-bottom: var(--gap)`
@@ -1454,6 +1540,9 @@ main:has(> .post-card + .post-card) > .post-card,
   overflow-y: auto;
 }
 .mf-search-results:empty { display: none; }
+.mf-search-item + .mf-search-item {
+  border-top: 1px solid var(--border);
+}
 .mf-search-item a {
   display: flex;
   flex-direction: column;
@@ -1524,8 +1613,15 @@ main:has(> .post-card + .post-card) > .post-card,
     width: 100%;
     margin: 0 var(--gap) .35rem;
     row-gap: .1rem;
+    /* .nav 的 line-height: var(--header-height)（60px）会被折行后的每一行继承，
+       两行菜单因此各占 60px（实测菜单高 124px）。压到 1.2，行高由链接的
+       min-height:44px 兜底。 */
+    line-height: 1.2;
+    /* 折行后第二行的首项不是 li:first-child——主题的 li+li margin-inline-start
+       会把它缩进 14px（实测第二行比第一行靠右）。改用 column-gap 均分。 */
+    column-gap: .9rem;
   }
-  #menu li + li { margin-inline-start: .9rem; }
+  #menu li + li { margin-inline-start: 0; }
   #menu a {
     font-size: .95rem;
     min-height: 44px;

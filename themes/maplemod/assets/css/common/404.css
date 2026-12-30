@@ -1,11 +1,41 @@
+/* 404 页（2026-12 UI 批）：原实现是 position:absolute + height:80% + 160px
+   数字——窄屏 390px 下 160px 的 "404" 几乎顶满屏宽，且页面没有任何说明或出口。
+   改为文档流内的居中块：数字作视觉锚点（clamp 随视口缩放），下面给说明与
+   .mf-btn 出口；.main 自身的 min-height 负责垂直居中所需的留白。 */
 .not-found {
-    position: absolute;
-    left: 0;
-    right: 0;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    height: 80%;
-    font-size: 160px;
+    text-align: center;
+    min-height: calc(100dvh - var(--header-height) - var(--footer-height) - 4rem);
+    padding: 2rem 1rem 3rem;
+}
+.not-found-code {
+    margin: 0;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: clamp(5rem, 20vw, 9.5rem);
     font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.04em;
+    color: var(--primary);
+}
+.not-found-title {
+    margin: .9rem 0 0;
+    font-size: clamp(1.35rem, 2.4vw + .6rem, 1.75rem);
+    color: var(--content);
+}
+.not-found-text {
+    margin: .5rem 0 0;
+    max-width: 30em;
+    font-size: .95rem;
+    line-height: 1.7;
+    color: var(--secondary);
+}
+.not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .7rem;
+    margin-top: 1.6rem;
 }

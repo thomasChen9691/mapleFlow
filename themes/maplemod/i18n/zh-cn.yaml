@@ -19,3 +19,10 @@
 
 - id: code_copied
   translation: "已复制！"
+
+# taxonomy 列表页标题（terms.html 用 .Type 作键；Hugo 默认给的是英文复数名）
+- id: tags
+  translation: "标签"
+
+- id: categories
+  translation: "分类"

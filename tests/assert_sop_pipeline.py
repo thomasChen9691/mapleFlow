@@ -225,8 +225,14 @@ def assert_derived(report):
         report.check(f"线上 URL 冻结：{slug}.html 在役", slug in actual_pages)
 
     # 孤儿笔记零页面：posts/ 集合 == 派生 slug + 手写非草稿文章
+    # `_index.md` 是 section 页（文章列表页）的描述文件，输出是 posts/index.html
+    # （上面已按 stem != "index" 排除），不是文章页——不参与集合比对。
+    # 2026-12 UI 批新增 content/posts/_index.md 把列表页标题从 Hugo 默认的
+    # 英文 "Posts" 改为「文章」，故这里必须跳过它。
     handwritten = set()
     for md in (REPO / "content" / "posts").glob("*.md"):
+        if md.stem == "_index":
+            continue
         if re.search(r"^draft\s*=\s*true", md.read_text(encoding="utf-8"), re.M):
             continue
         handwritten.add(md.stem)

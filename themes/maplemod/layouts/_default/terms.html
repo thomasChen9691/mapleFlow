@@ -1,8 +1,16 @@
 {{- define "main" }}
 
-{{- if .Title }}
+{{- /* 分类 / 标签索引页标题：Hugo 对 taxonomy 列表页的 .Title 是复数名
+       （"Tags" / "Categories"），中文站直接显示成英文。用 i18n 的 .Type
+       键（zh-cn.yaml: tags / categories）覆盖，缺翻译时回退 .Title。
+       计数原先是 <sup><strong><sup>7</sup></strong></sup>（脚注观感），
+       改为 .term-count 徽标，视觉在站点层 custom.css 的 14c 节。 */}}
+{{- $title := .Title -}}
+{{- with i18n .Type }}{{ $title = . }}{{ end -}}
+
+{{- if $title }}
 <header class="page-header">
-    <h1>{{ .Title }}</h1>
+    <h1>{{ $title }}</h1>
     {{- if .Description }}
     <div class="post-description">
         {{ .Description }}
@@ -18,7 +26,10 @@
     {{- $count := .Count }}
     {{- with site.GetPage (printf "/%s/%s" $type $name) }}
     <li>
-        <a href="{{ .Permalink }}">{{ .Name }} <sup><strong><sup>{{ $count }}</sup></strong></sup> </a>
+        <a href="{{ .Permalink }}">
+            <span class="term-name">{{ .Name }}</span>
+            <span class="term-count">{{ $count }}</span>
+        </a>
     </li>
     {{- end }}
     {{- end }}

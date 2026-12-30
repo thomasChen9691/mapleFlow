@@ -1,3 +1,15 @@
 {{- define "main" }}
-<div class="not-found">404</div>
+{{- /* 404：原先是裸 <div>404</div>（160px 数字、绝对定位），无文案无出口。
+       现为文档流内的居中块：大号 404 作视觉锚点，下面给说明与两个出口。
+       链接走 absLangURL——与 header 同款，子路径 /mapleFlow/ 与未来自定义
+       域名都不用改模板。样式在主题 404.css。 */}}
+<section class="not-found">
+  <p class="not-found-code" aria-hidden="true">404</p>
+  <h1 class="not-found-title">页面不存在</h1>
+  <p class="not-found-text">这个地址没有内容。链接可能已失效，或者页面被移动了。</p>
+  <div class="not-found-actions">
+    <a class="mf-btn mf-btn-primary" href="{{ "" | absLangURL }}">回到首页</a>
+    <a class="mf-btn mf-btn-ghost" href="{{ "posts/" | absLangURL }}">浏览文章</a>
+  </div>
+</section>
 {{- end }}{{/* end main */ -}}

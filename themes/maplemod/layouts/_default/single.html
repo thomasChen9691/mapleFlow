@@ -10,6 +10,11 @@
 {{- end }}
 
 <article class="post-single">
+  {{- /* hidePageHeader：独立页（如 products）正文自带 .mf-hero（眉标 + h1 + 导语）
+         时，模板的标题/描述/元信息会与 hero 叠成两个大标题（实测产品页 h1 重复、
+         描述两句同义）。front matter 设 true 时整块页头不渲染，h1 归 hero。
+         阅读点：本文件；断言无（页面级内容决策，非结构契约）。 */}}
+  {{- if not (.Param "hidePageHeader") }}
   <header class="post-header">
     <h1 class="post-title entry-hint-parent">
       {{ .Title }}
@@ -34,6 +39,7 @@
     </div>
     {{- end }}
   </header>
+  {{- end }}
   {{- $isHidden := (.Param "cover.hiddenInSingle") | default (.Param "cover.hidden") | default false }}
   {{- partial "cover.html" (dict "cxt" . "IsSingle" true "isHidden" $isHidden) }}
 

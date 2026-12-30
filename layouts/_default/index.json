@@ -10,7 +10,11 @@
   ① 字段表——每条记录恰为六字段：
      title       .Title
      permalink   .Permalink
-     summary     .Summary | plainify | htmlUnescape | chomp，再 truncate 200
+     summary     (.Description 优先；缺省回退 .Summary) | plainify | htmlUnescape
+                 | chomp，再 truncate 200——2026-12 UI 批：.Summary 会把代码块
+                 行号/命令残片卷进摘要（实测 k8s 篇出现「1 2 3 4 5 6 7 8 # …」），
+                 搜索结果不可读；description 是作者写的一句话简介。无 description
+                 的页面（fixture alpha/beta）仍走 .Summary，行为不变
      content     同一 $summary 再 truncate 320——与 summary 同源、不含正文
                  （既有设计事实；任一侧的变换改变都会改变另一侧）
      tags        .Params.tags | default slice
@@ -55,7 +59,9 @@
 {{- $index := slice -}}
 {{- range site.RegularPages -}}
   {{- if and (not .Params.searchHidden) (ne .Layout "archives") (ne .Layout "search") -}}
+    {{- /* description 优先（见字段表 ① 的说明）；缺省回退 .Summary */ -}}
     {{- $summary := .Summary | plainify | htmlUnescape | chomp -}}
+    {{- with .Description }}{{ $summary = . | plainify | htmlUnescape | chomp }}{{ end -}}
     {{- $index = $index | append (dict
         "title" .Title
         "permalink" .Permalink

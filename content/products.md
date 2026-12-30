@@ -3,6 +3,9 @@ title = "产品 & 资源"
 description = "n8n / Dify 工作流、SRE 学习文档与面试题库。所有资源均为可下载的数字内容，支持微信 / 支付宝付款。"
 draft = false
 layout = "single"
+# 正文自带 .mf-hero（眉标 + h1 + 导语）——模板页头会与它叠成两个大标题，
+# 且「N 分钟 · N 字 · 作者」对产品页没有意义（读取点：_default/single.html）
+hidePageHeader = true
 +++
 
 <!-- 本页产品列表由 data/products.yaml 驱动（术语：产品，见 CONTEXT.md）：新增、下架、改价只改那个文件，本页无需改动。
