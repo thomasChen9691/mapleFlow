@@ -1,12 +1,13 @@
-/* finesse · register=brand(portfolio 5.B)+commerce(PLP) · A=tinted-cool-neutral+indigo-orange ·
+/* finesse · register=brand(portfolio 5.B)+commerce(PLP) · A=warm-paper+sky-blue+maple-yellow ·
  * B=display-700/body-400+mono-meta · C=spec-band+index-rows · D=CSS-only · E=precision-instrument ·
  * SOUL=7 SPECTACLE=3 DENSITY=5 */
 /* ============================================================
    mapleFlow 视觉系统 · 精密仪器档
    经 Hugo Pipes 自动并入 PaperMod 样式表，不修改主题文件。
    工艺底线：中性色一律带色调（无纯白/纯黑）、边框为半透明细线、
-             阴影带色调而非纯黑、强调色为「靛蓝（主）+ 橙（次）」双色，
-             页面底为蓝→橙的极淡柔和渐变。
+             阴影带色调而非纯黑、强调色为「天蓝（主）+ 枫叶黄（次）」双色，
+             页面底为枫叶黄纸面 + 天蓝/枫叶黄双色柔光（2026-12 换色：
+             旧靛蓝/深蓝黑配色长时间阅读偏冷、偏刺眼）。
    ============================================================ */
 
 /* ---------- 1. 排版与字体 ---------- */
@@ -43,85 +44,100 @@ html {
   scroll-behavior: smooth;   /* 锚点跳转；减弱动效偏好下会被重置为 auto */
 }
 
-body {
+/* 选择器要同时压过主题的 `.list { background: var(--code-bg) }` 与
+   `[data-theme="dark"] .list { background: var(--theme) }`：
+   baseof 给列表类页面（首页/文章列表/分类/标签）的 body 加了 class="list"，
+   主题那条 shorthand 会把这里的 background-color 换成 --code-bg、
+   并把 background-image 整层重置为 none（实测浅色首页双色渐变完全消失）。
+   `:root body.list` 特异性 (0,2,1) > (0,2,0)。 */
+body,
+:root body.list {
   font-family: var(--font-sans);
   line-height: 1.75;
   letter-spacing: .01em;
-  /* 底色分三层（自上而下）：
+  /* 底色分四层（自上而下）：
      ① 极淡灰噪点，打破「矢量塑料」的平滑感（浅底呈暗点、深底呈亮点，一图两模式通用）；
-     ② 左上角的蓝色柔光；
-     ③ 右下角的橙色柔光。
-     蓝→橙双色洗色都极淡（rgba 约 .10）且只铺在角落，中心与正文区仍是实色 --theme，
-     所以明暗两套主题下正文/按钮对比度均不受影响；渐变固定在视口上，滚动时氛围稳定。 */
+     ② 固定对角双色雾：左上角天蓝 → 中段透明 → 右下角枫叶黄（整页背景的「枫叶黄+天蓝」主调）；
+     ③ 左上角天蓝柔光；
+     ④ 右下角枫叶黄柔光。
+     雾与柔光都很淡，正文卡片（--entry 实色）与文字对比度不受影响；
+     渐变固定在视口上，滚动时氛围稳定。 */
   background-color: var(--theme);
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"),
-    radial-gradient(58rem 42rem at 2% -8%, var(--wash-blue), transparent 62%),
-    radial-gradient(52rem 40rem at 104% 106%, var(--wash-orange), transparent 64%);
-  background-repeat: repeat, no-repeat, no-repeat;
-  background-attachment: scroll, fixed, fixed;
+    linear-gradient(155deg, var(--bg-sky) 0%, transparent 46%, transparent 56%, var(--bg-maple) 100%),
+    radial-gradient(58rem 42rem at 2% -8%, var(--wash-sky), transparent 62%),
+    radial-gradient(52rem 40rem at 104% 106%, var(--wash-maple), transparent 64%);
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-attachment: scroll, fixed, fixed, fixed;
 }
 
 /* 手机端横向溢出防护：用 clip 而非 hidden（hidden 会造出滚动容器，
    让 position:sticky 的导航栏静默失效） */
 html, body { overflow-x: clip; }
 
-/* ---------- 2. 色彩令牌（浅色） ---------- */
+/* ---------- 2. 色彩令牌（浅色 · 枫叶黄纸面 + 天蓝） ---------- */
 :root,
 [data-theme="light"] {
-  --primary: #3f56c9;        /* 靛蓝：主强调色，白底对比度 ≈6.2:1（过 WCAG AA） */
-  --primary-hover: #2f43a8;  /* 按下/悬停态：不用 filter:brightness（会触发重绘） */
-  --primary-soft: rgba(63, 86, 201, .10);
-  /* 次强调：橙。只用于点睛（eyebrow / 数据条数字 / 序号 / 时间线圆点 / 题库标记），
-     蓝仍是主色。文字用途的橙取深色调，最浅的洗色底（≈#eaf0fb）上仍有 ≈5.2:1 */
-  --accent: #a8460f;
-  --accent-hover: #8a390c;
-  --accent-soft: rgba(168, 70, 15, .12);
-  --secondary: #5b6470;      /* 次级文本，白底 5.9:1 */
-  --tertiary: #eef1f1;       /* 浅填充（代码块/引用/标签底） */
-  --theme: #f6f8f8;          /* 页面底：冷灰，不是白 */
-  --entry: #fdfdfd;          /* 卡片：近白，比页面底亮半档 */
-  --content: #1b1f24;        /* 正文：蓝黑，不是纯黑 */
-  --border: rgba(20, 32, 40, .10);      /* 半透明细线，不是硬色 */
-  --border-strong: rgba(20, 32, 40, .18);
-  --code-bg: #f2f5f5;
+  --primary: #17648a;        /* 深天蓝：主强调色，枫叶黄纸面上对比度 ≈5.6:1（过 WCAG AA） */
+  --primary-hover: #114f6e;  /* 按下/悬停态：不用 filter:brightness（会触发重绘） */
+  --primary-soft: rgba(64, 160, 205, .14);
+  /* 次强调：枫叶黄/琥珀。只用于点睛（eyebrow / 数据条数字 / 序号 / 时间线圆点 / 题库标记），
+     天蓝仍是主色。文字用途取深琥珀，纸面上 ≈5.2:1 */
+  --accent: #96560a;
+  --accent-hover: #7c4607;
+  --accent-soft: rgba(214, 140, 20, .16);
+  --secondary: #6b5f4b;      /* 次级文本：暖灰褐，纸面上 5.6:1 */
+  --tertiary: #f4e8ce;       /* 浅填充（引用/标签底）：暖沙色 */
+  --theme: #fbf3df;          /* 页面底：枫叶黄纸面，不是白 */
+  --entry: #fffdf7;          /* 卡片：暖白，比纸面亮半档 */
+  --content: #2a241a;        /* 正文：暖墨褐，不是纯黑（纸面对比度 ≈14:1） */
+  --border: rgba(96, 72, 28, .14);      /* 半透明暖褐细线，不是硬色 */
+  --border-strong: rgba(96, 72, 28, .24);
+  --code-bg: #f3e7cc;        /* 行内代码底：比纸面深一档的暖沙 */
+  --code-block-bg: #1f2a31;  /* 代码块：深天蓝墨底（与天蓝主色同族） */
   --radius: 12px;
-  --shadow-sm: 0 1px 2px rgba(16, 32, 40, .04);
-  --shadow-md: 0 8px 24px rgba(16, 40, 44, .07);
-  --shadow-lg: 0 16px 40px rgba(16, 40, 44, .10);
-  --shadow-accent: 0 6px 16px rgba(63, 86, 201, .22);  /* 主按钮悬停：半透明带色调 */
-  /* 双色渐变底的洗色（浅色：近白底上极淡的蓝、橙，只做氛围） */
-  --wash-blue: rgba(63, 86, 201, .10);
-  --wash-orange: rgba(230, 126, 46, .10);
+  --shadow-sm: 0 1px 2px rgba(92, 68, 20, .06);
+  --shadow-md: 0 8px 24px rgba(92, 68, 20, .10);
+  --shadow-lg: 0 16px 40px rgba(92, 68, 20, .14);
+  --shadow-accent: 0 6px 16px rgba(26, 110, 150, .24);  /* 主按钮悬停：半透明带色调 */
+  /* 双色洗色（浅色）：对角雾（天蓝→枫叶黄）+ 两角柔光，只做氛围 */
+  --bg-sky: rgba(126, 196, 232, .30);
+  --bg-maple: rgba(246, 190, 70, .30);
+  --wash-sky: rgba(86, 170, 214, .24);
+  --wash-maple: rgba(242, 184, 66, .28);
   --main-width: 1040px;
 }
 
-/* ---------- 3. 色彩令牌（深色） ---------- */
+/* ---------- 3. 色彩令牌（深色 · 深天蓝夜 + 枫叶黄） ---------- */
 /* 选择器必须与 PaperMod theme-vars.css 的 :root[data-theme="dark"] 同级，
    否则会被主题默认值覆盖（此前踩过的坑） */
 :root[data-theme="dark"] {
-  --primary: #9aa8ff;
-  --primary-hover: #b3bcff;
-  --primary-soft: rgba(154, 168, 255, .12);
-  /* 次强调：橙（深色底用亮橙，暗底对比度 ≈10:1） */
-  --accent: #ffb26b;
-  --accent-hover: #ffc38f;
-  --accent-soft: rgba(255, 178, 107, .14);
-  --secondary: #98a2ae;
-  --tertiary: #1b2023;
-  --theme: #0f131b;          /* 页面底：深蓝黑（为橙光留出冷色基底） */
-  --entry: #161a1d;
-  --content: #dde3e5;
-  --border: rgba(255, 255, 255, .10);
-  --border-strong: rgba(255, 255, 255, .18);
-  --code-bg: #12171a;
+  --primary: #86ceea;        /* 浅天蓝：深底对比度 ≈9:1 */
+  --primary-hover: #a3daf1;
+  --primary-soft: rgba(134, 206, 234, .14);
+  /* 次强调：枫叶黄（深色底用亮黄，暗底对比度 ≈10:1） */
+  --accent: #f4c451;
+  --accent-hover: #f8d377;
+  --accent-soft: rgba(244, 196, 81, .16);
+  --secondary: #a9b7be;
+  --tertiary: #1c323e;
+  --theme: #10202a;          /* 页面底：深天蓝夜（比旧深蓝黑柔和） */
+  --entry: #162a35;
+  --content: #f1e9d8;        /* 正文：暖奶油，比冷白更耐读 */
+  --border: rgba(240, 232, 210, .12);
+  --border-strong: rgba(240, 232, 210, .20);
+  --code-bg: #122630;
+  --code-block-bg: #0b171e;  /* 代码块：比页面更深一档，沉下去 */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, .35);
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, .45);
-  --shadow-accent: 0 6px 16px rgba(154, 168, 255, .20);
-  /* 双色渐变底的洗色（深色：深蓝底上叠一层低不透明度橙色微光，保持「暗底亮字」） */
-  --wash-blue: rgba(96, 130, 255, .10);
-  --wash-orange: rgba(240, 150, 70, .12);
+  --shadow-accent: 0 6px 16px rgba(134, 206, 234, .22);
+  /* 双色洗色（深色）：对角雾（天蓝微光→枫叶黄微光）+ 两角柔光 */
+  --bg-sky: rgba(96, 178, 216, .22);
+  --bg-maple: rgba(240, 184, 62, .18);
+  --wash-sky: rgba(110, 190, 230, .16);
+  --wash-maple: rgba(244, 196, 81, .10);
 }
 
 /* ---------- 4. 标题层级与排版张力 ---------- */
@@ -272,7 +288,7 @@ button:focus-visible { text-decoration: none; }
   font-size: .74rem;
   letter-spacing: .14em;
   text-transform: uppercase;
-  color: var(--accent);   /* 次强调橙：小号眉标用橙点睛，蓝仍是主色 */
+  color: var(--accent);   /* 次强调枫叶黄：小号眉标用枫叶黄点睛，天蓝仍是主色 */
   margin: 0 0 .9rem;
 }
 .mf-hero h1 {
@@ -330,7 +346,7 @@ button:focus-visible { text-decoration: none; }
 }
 .mf-btn-primary {
   background: var(--primary);
-  color: #f5f6fc !important;   /* 近白但带靛调，不用纯白 */
+  color: #fbf8ee !important;   /* 暖白，不用纯白（主色天蓝上的按钮字） */
   border: 1px solid var(--primary);
 }
 .mf-btn-primary:hover {
@@ -350,7 +366,7 @@ button:focus-visible { text-decoration: none; }
   color: var(--primary) !important;
   box-shadow: var(--shadow-sm);
 }
-:root[data-theme="dark"] .mf-btn-primary { color: #0e1233 !important; }
+:root[data-theme="dark"] .mf-btn-primary { color: #0b1a22 !important; }
 
 .mf-tags { display: flex; flex-wrap: wrap; gap: .45rem; }
 .mf-tag {
@@ -401,7 +417,7 @@ a.mf-tag:active { transform: translateY(0) scale(.97); transition-duration: var(
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -.02em;
-  color: var(--accent);   /* 数据条数字：橙色读数，点睛而不喧宾夺主 */
+  color: var(--accent);   /* 数据条数字：枫叶黄读数，点睛而不喧宾夺主 */
 }
 .mf-spec-num small { font-size: .85rem; font-weight: 400; color: var(--secondary); }
 .mf-spec-label {
@@ -455,7 +471,7 @@ a.mf-tag:active { transform: translateY(0) scale(.97); transition-duration: var(
   font-family: var(--font-mono);
   font-size: .74rem;
   letter-spacing: .12em;
-  color: var(--accent);   /* 序号用橙，与眉标同一套点睛语言 */
+  color: var(--accent);   /* 序号用枫叶黄，与眉标同一套点睛语言 */
 }
 
 /* ---------- 11. 索引行列表（精选文章 / 产品索引共用，替代同质卡片墙） ---------- */
@@ -554,7 +570,7 @@ a.mf-tag:active { transform: translateY(0) scale(.97); transition-duration: var(
   white-space: nowrap;
 }
 .mf-kind[data-kind="workflow"] { border-color: var(--primary); color: var(--primary); }
-/* 题库用橙：三类交付形态里「工作流=蓝、题库=橙、文档=中性」形成可区分的三色标记 */
+/* 题库用枫叶黄：三类交付形态里「工作流=天蓝、题库=枫叶黄、文档=中性」形成可区分的三色标记 */
 .mf-kind[data-kind="question-bank"] { border-color: var(--accent); color: var(--accent); }
 .mf-price {
   font-family: var(--font-mono);
@@ -576,7 +592,7 @@ a.mf-tag:active { transform: translateY(0) scale(.97); transition-duration: var(
   text-decoration: none;
   white-space: nowrap;
   background: var(--primary);
-  color: #f5f6fc !important;
+  color: #fbf8ee !important;
   border: 1px solid var(--primary);
   transition: transform var(--dur-1) var(--ease-in),
               background-color var(--dur-1) var(--ease-in),
@@ -609,13 +625,13 @@ span.mf-cta[aria-disabled="true"] {
   opacity: .65;
   transition: none;
 }
-:root[data-theme="dark"] .mf-cta { color: #0e1233 !important; }
+:root[data-theme="dark"] .mf-cta { color: #0b1a22 !important; }
 :root[data-theme="dark"] .mf-cta.mf-cta-ghost { color: var(--content) !important; }
 :root[data-theme="dark"] a.mf-cta.mf-cta-ghost:hover { color: var(--primary) !important; }
 
 /* ---------- 11b. 精选标识（ADR-0012：DOM 契约在 featured-badge.html，本节只负视觉值） ----------
    落在文章页标题 / 列表卡片标题 / 首页网格卡片标题旁。选型理由：
-   · 橙色软底丸——归「点睛」家族（与题库标记同色系但不同上下文：题库在产品卡、
+   · 枫叶黄软底丸——归「点睛」家族（与题库标记同色系但不同上下文：题库在产品卡、
      精选在文章标题，不共面不混淆）；不用蓝（蓝是本站的交互色，静态标记抢语义）
    · 等宽 + .68rem + 字距 .08em——与 mf-kind 丸标同一刻度，小而不弱
    · 双主题全走令牌（accent / accent-soft），无硬编码色
@@ -682,14 +698,14 @@ span.mf-cta[aria-disabled="true"] {
 .mf-filter[aria-pressed="true"] {
   background: var(--primary);
   border-color: var(--primary);
-  color: #f5f6fc;
+  color: #fbf8ee;
 }
 .mf-filter[aria-pressed="true"]:hover {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
-  color: #f5f6fc;
+  color: #fbf8ee;
 }
-:root[data-theme="dark"] .mf-filter[aria-pressed="true"] { color: #0e1233; }
+:root[data-theme="dark"] .mf-filter[aria-pressed="true"] { color: #0b1a22; }
 .mf-count {
   font-family: var(--font-mono);
   font-size: .78rem;
@@ -819,7 +835,7 @@ span.mf-cta[aria-disabled="true"] {
   left: -1.4rem; top: .35rem;
   width: 12px; height: 12px;
   border-radius: 50%;
-  background: var(--accent);          /* 时间线圆点：橙色节点 */
+  background: var(--accent);          /* 时间线圆点：枫叶黄节点 */
   box-shadow: 0 0 0 4px var(--accent-soft);
 }
 .timeline-date {
@@ -1370,11 +1386,11 @@ main:has(> .post-card + .post-card) > .post-card,
 .pagination .page-num:hover,
 .pagination .page-num:focus-visible { color: var(--primary); background: var(--primary-soft); }
 .pagination .page-num.is-current {
-  color: #f5f6fc;
+  color: #fbf8ee;
   background: var(--primary);
   font-weight: 600;
 }
-:root[data-theme="dark"] .pagination .page-num.is-current { color: #0e1233; }
+:root[data-theme="dark"] .pagination .page-num.is-current { color: #0b1a22; }
 .pagination .page-gap {
   padding: 0 .2rem;
   color: var(--secondary);
@@ -1484,7 +1500,7 @@ main:has(> .post-card + .post-card) > .post-card,
 .mf-search-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(15, 18, 35, .45);
+  background: rgba(10, 26, 34, .48);
 }
 .mf-search-panel {
   position: relative;
@@ -1697,7 +1713,7 @@ html { scrollbar-gutter: stable; }           /* 滚动条槽常驻：锁滚/去�
 .post-single .post-title,
 .post-card .entry-header h2 { text-wrap: balance; }   /* 多行标题均衡断行 */
 .post-content p { text-wrap: pretty; }              /* 减少末行孤字（中文长段落） */
-::selection { background: rgba(63, 86, 201, .22); } /* 兜底：浅色主色 22% */
+::selection { background: rgba(64, 160, 205, .28); } /* 兜底：天蓝主色 28% */
 ::selection { background: color-mix(in srgb, var(--primary) 24%, transparent); }
 
 /* ⑤ 触屏点按 polish */

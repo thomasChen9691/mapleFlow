@@ -95,14 +95,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="{{ site.Params.assets.favicon32x32 | default "favicon-32x32.png" | absURL }}">
 <link rel="apple-touch-icon" href="{{ site.Params.assets.apple_touch_icon | default "apple-touch-icon.png" | absURL }}">
 <link rel="mask-icon" href="{{ site.Params.assets.safari_pinned_tab | default "safari-pinned-tab.svg" | absURL }}">
-{{- /* 浏览器 UI 染色：必须与站点实际页面底一致（浅 #f6f8f8 / 深 #0f131b），
+{{- /* 浏览器 UI 染色：必须与站点实际页面底一致（浅 #fbf3df / 深 #10202a），
        否则移动端地址栏与页面脱钩。规范是「首个 media 匹配的 meta 生效」，
        故两枚 media 变体在前、无 media 的兜底在后（兜底放前面会恒匹配，
        把 media 变体顶掉）。 */}}
-<meta name="theme-color" content="{{ site.Params.assets.theme_color | default "#f6f8f8" }}" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="{{ site.Params.assets.theme_color_dark | default "#0f131b" }}" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="{{ site.Params.assets.theme_color | default "#f6f8f8" }}">
-<meta name="msapplication-TileColor" content="{{ site.Params.assets.msapplication_TileColor | default "#0f131b" }}">
+<meta name="theme-color" content="{{ site.Params.assets.theme_color | default "#fbf3df" }}" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="{{ site.Params.assets.theme_color_dark | default "#10202a" }}" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="{{ site.Params.assets.theme_color | default "#fbf3df" }}">
+<meta name="msapplication-TileColor" content="{{ site.Params.assets.msapplication_TileColor | default "#10202a" }}">
 
 {{- /* RSS */}}
 {{ range .AlternativeOutputFormats -}}
@@ -125,20 +125,35 @@
         /* 无 JS 时 html 的 data-theme 停在 auto，站点自定义的
            :root[data-theme="dark"] 不会命中，故这里必须把深色令牌按站点值重写一遍。
            ⚠️ 与 assets/css/extended/custom.css 的「色彩令牌（深色）」块保持同步：
-           两处一旦漂移，禁用 JS 时整页配色就会跑偏（2026-12 修正前用的是
-           PaperMod 默认灰，与站点蓝黑底完全不搭）。 */
+           两处一旦漂移，禁用 JS 时整页配色就会跑偏（2026-12 换色后为
+           深天蓝夜 #10202a + 枫叶黄 #f4c451）。 */
         @media (prefers-color-scheme: dark) {
             :root {
-                --theme: #0f131b;
-                --entry: #161a1d;
-                --primary: #9aa8ff;
-                --secondary: #98a2ae;
-                --tertiary: #1b2023;
-                --content: #dde3e5;
-                --code-block-bg: rgb(46, 46, 51);
-                --code-bg: #12171a;
-                --border: rgba(255, 255, 255, .10);
+                --theme: #10202a;
+                --entry: #162a35;
+                --primary: #86ceea;
+                --primary-soft: rgba(134, 206, 234, .14);
+                --accent: #f4c451;
+                --accent-soft: rgba(244, 196, 81, .16);
+                --secondary: #a9b7be;
+                --tertiary: #1c323e;
+                --content: #f1e9d8;
+                --code-block-bg: #0b171e;
+                --code-bg: #122630;
+                --border: rgba(240, 232, 210, .12);
                 color-scheme: dark;
+            }
+
+            /* 主色在深色下变浅（浅天蓝），按钮字必须同步转深——
+               :root[data-theme="dark"] 不命中，否则暖白字压在浅天蓝上读不清。
+               筛选按钮用属性选择器而非 .mf-filter 类名：契约断言按字符串
+               「mf-filter 不得出现在首页 HTML」守「首页不出筛选控件」，
+               内联样式里带类名会误伤。 */
+            .mf-btn-primary,
+            .mf-cta,
+            button[aria-pressed="true"],
+            .pagination .page-num.is-current {
+                color: #0b1a22 !important;
             }
 
             .list {
